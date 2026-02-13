@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dropshipping AR | Reporte Diagnostico - Afiliados</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232735;
+    --border: #2e3346;
+    --text: #e4e6ef;
+    --text-muted: #8b8fa3;
+    --accent: #6c5ce7;
+    --accent2: #a29bfe;
+    --green: #00b894;
+    --red: #ff6b6b;
+    --orange: #fdcb6e;
+    --blue: #74b9ff;
+    --pink: #fd79a8;
+    --cyan: #81ecec;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  a { color:var(--accent2); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  /* Layout */
+  .layout { display:flex; min-height:100vh; }
+  .sidebar { width:260px; background:var(--surface); border-right:1px solid var(--border); position:fixed; top:0; left:0; height:100vh; overflow-y:auto; z-index:100; padding:24px 0; }
+  .sidebar .logo { padding:0 24px 24px; border-bottom:1px solid var(--border); margin-bottom:16px; }
+  .sidebar .logo h2 { font-size:15px; font-weight:700; color:var(--accent2); letter-spacing:0.5px; text-transform:uppercase; }
+  .sidebar .logo p { font-size:11px; color:var(--text-muted); margin-top:4px; }
+  .sidebar nav a { display:flex; align-items:center; gap:10px; padding:10px 24px; font-size:13px; color:var(--text-muted); transition:all .2s; border-left:3px solid transparent; }
+  .sidebar nav a:hover, .sidebar nav a.active { color:var(--text); background:var(--surface2); border-left-color:var(--accent); text-decoration:none; }
+  .sidebar nav a .num { font-size:11px; font-weight:700; color:var(--accent); min-width:18px; }
+  .main { margin-left:260px; flex:1; padding:32px 40px 80px; max-width:1200px; }
+
+  /* Sections */
+  section { margin-bottom:56px; scroll-margin-top:20px; }
+  .section-title { font-size:22px; font-weight:700; margin-bottom:6px; color:var(--text); display:flex; align-items:center; gap:10px; }
+  .section-title .badge { font-size:11px; background:var(--accent); color:#fff; padding:2px 10px; border-radius:20px; font-weight:600; }
+  .section-subtitle { font-size:13px; color:var(--text-muted); margin-bottom:24px; }
+
+  /* Hero */
+  .hero { background:linear-gradient(135deg, #1a1d27 0%, #2d1f5e 100%); border:1px solid var(--border); border-radius:16px; padding:40px; margin-bottom:40px; }
+  .hero h1 { font-size:32px; font-weight:800; margin-bottom:8px; background:linear-gradient(90deg, var(--accent2), var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero p { color:var(--text-muted); font-size:15px; max-width:700px; }
+  .hero .meta { display:flex; gap:24px; margin-top:20px; flex-wrap:wrap; }
+  .hero .meta span { font-size:12px; color:var(--text-muted); background:var(--surface2); padding:6px 14px; border-radius:8px; }
+
+  /* KPI Cards */
+  .kpi-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:32px; }
+  .kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .kpi .label { font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+  .kpi .value { font-size:28px; font-weight:800; }
+  .kpi .value.green { color:var(--green); }
+  .kpi .value.red { color:var(--red); }
+  .kpi .value.orange { color:var(--orange); }
+  .kpi .value.blue { color:var(--blue); }
+  .kpi .value.accent { color:var(--accent2); }
+  .kpi .change { font-size:11px; margin-top:4px; }
+  .kpi .change.up { color:var(--green); }
+  .kpi .change.down { color:var(--red); }
+
+  /* Charts */
+  .chart-container { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:24px; }
+  .chart-container h3 { font-size:15px; font-weight:600; margin-bottom:16px; }
+  .chart-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media(max-width:900px){ .chart-row { grid-template-columns:1fr; } }
+  .chart-wrap { position:relative; height:300px; }
+
+  /* Tables */
+  .table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:24px; }
+  .table-wrap h3 { font-size:15px; font-weight:600; padding:16px 20px 12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  thead th { background:var(--surface2); color:var(--text-muted); font-weight:600; text-align:left; padding:10px 16px; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; position:sticky; top:0; }
+  tbody td { padding:10px 16px; border-top:1px solid var(--border); }
+  tbody tr:hover { background:rgba(108,92,231,0.06); }
+  .tag { display:inline-block; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600; }
+  .tag-managed { background:rgba(0,184,148,0.15); color:var(--green); }
+  .tag-external { background:rgba(253,203,110,0.15); color:var(--orange); }
+  .tag-mentor { background:rgba(162,155,254,0.15); color:var(--accent2); }
+  .tag-platform { background:rgba(116,185,255,0.15); color:var(--blue); }
+  .tag-bet { background:rgba(253,121,168,0.15); color:var(--pink); }
+  .tag-bau { background:rgba(129,236,236,0.15); color:var(--cyan); }
+
+  /* Platform Cards */
+  .platform-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-bottom:24px; }
+  .platform-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; position:relative; overflow:hidden; }
+  .platform-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .platform-card.managed::before { background:var(--green); }
+  .platform-card.external::before { background:var(--orange); }
+  .platform-card h4 { font-size:16px; font-weight:700; margin-bottom:4px; }
+  .platform-card .platform-type { font-size:11px; color:var(--text-muted); margin-bottom:12px; }
+  .platform-card p { font-size:13px; color:var(--text-muted); margin-bottom:12px; }
+  .platform-card .status-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .status-pill { font-size:11px; padding:3px 10px; border-radius:20px; font-weight:600; }
+  .status-yes { background:rgba(0,184,148,0.15); color:var(--green); }
+  .status-no { background:rgba(255,107,107,0.15); color:var(--red); }
+  .status-partial { background:rgba(253,203,110,0.15); color:var(--orange); }
+
+  /* Issues */
+  .issue-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:12px; }
+  .issue-card .issue-title { font-size:14px; font-weight:700; color:var(--red); margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+  .issue-card p { font-size:13px; color:var(--text-muted); }
+
+  /* Callout */
+  .callout { border-radius:12px; padding:20px 24px; margin-bottom:24px; font-size:13px; }
+  .callout-warn { background:rgba(253,203,110,0.08); border:1px solid rgba(253,203,110,0.25); }
+  .callout-warn .callout-title { color:var(--orange); font-weight:700; margin-bottom:6px; }
+  .callout-info { background:rgba(116,185,255,0.08); border:1px solid rgba(116,185,255,0.25); }
+  .callout-info .callout-title { color:var(--blue); font-weight:700; margin-bottom:6px; }
+  .callout-success { background:rgba(0,184,148,0.08); border:1px solid rgba(0,184,148,0.25); }
+  .callout-success .callout-title { color:var(--green); font-weight:700; margin-bottom:6px; }
+
+  /* Model Cards */
+  .model-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:24px; }
+  @media(max-width:900px){ .model-grid { grid-template-columns:1fr; } }
+  .model-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; text-align:center; }
+  .model-card .model-icon { font-size:32px; margin-bottom:10px; }
+  .model-card h4 { font-size:14px; margin-bottom:6px; }
+  .model-card p { font-size:12px; color:var(--text-muted); }
+  .model-card.disabled { opacity:0.5; }
+
+  /* Next Steps */
+  .steps-list { list-style:none; padding:0; }
+  .steps-list li { padding:12px 16px; background:var(--surface); border:1px solid var(--border); border-radius:10px; margin-bottom:8px; font-size:13px; display:flex; align-items:flex-start; gap:10px; }
+  .steps-list .step-num { background:var(--accent); color:#fff; min-width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; }
+
+  /* Iniciativas table */
+  .ini-total { font-weight:700; color:var(--accent2); }
+
+  /* Timestamp */
+  .timestamp { text-align:center; color:var(--text-muted); font-size:11px; margin-top:48px; padding-top:24px; border-top:1px solid var(--border); }
+
+  @media print {
+    .sidebar { display:none; }
+    .main { margin-left:0; }
+    .chart-container, .kpi, .table-wrap, .platform-card, .issue-card, .callout { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h2>Dropshipping AR</h2>
+      <p>Reporte Diagnostico &mdash; Afiliados</p>
+    </div>
+    <nav>
+      <a href="#summary" class="active"><span class="num">01</span> Resumen Ejecutivo</a>
+      <a href="#performance"><span class="num">02</span> Performance 2024-2025</a>
+      <a href="#share"><span class="num">03</span> Share & Crecimiento</a>
+      <a href="#affiliates"><span class="num">04</span> Top Afiliados DS</a>
+      <a href="#platforms"><span class="num">05</span> Plataformas</a>
+      <a href="#initiatives"><span class="num">06</span> Iniciativas 2026</a>
+      <a href="#issues"><span class="num">07</span> Issues & Fraude</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>Dropshipping Argentina</h1>
+      <p>Diagnostico del modelo de Dropshipping desde el equipo de Afiliados Argentina. Consolidado de datos, performance, plataformas, iniciativas 2026 y riesgos identificados para la reunion con Producto.</p>
+      <div class="meta">
+        <span>Fecha: 13 de febrero 2026</span>
+        <span>Equipo: Afiliados AR</span>
+        <span>Periodo: Ene 2024 &ndash; Feb 2026</span>
+      </div>
+    </div>
+
+    <!-- 1. RESUMEN EJECUTIVO -->
+    <section id="summary">
+      <h2 class="section-title">Resumen Ejecutivo</h2>
+      <p class="section-subtitle">El modelo de Dropshipping se convirtio en la vertical mas relevante del canal de Afiliados en Argentina.</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">Que es Dropshipping en el contexto de Afiliados</div>
+        Dropshipping es un modelo de venta donde el merchant comercializa productos sin stock propio. Desde Afiliados, gestionamos el ecosistema de plataformas, mentores e influencers que impulsan la creacion de tiendas bajo este modelo. Las plataformas gestionadas directamente son <strong>Dropi, Dropdeal y Unistore</strong>. Tambien trabajamos con varios mentores de dropshipping. Las plataformas <strong>Droppers y Caufy</strong> operan sin gestion directa de Afiliados.
+      </div>
+
+      <div class="model-grid">
+        <div class="model-card disabled">
+          <div class="model-icon">&#127758;</div>
+          <h4>Internacional</h4>
+          <p>Integracion con AliExpress/Alibaba via Dropi. <strong>No viable en Argentina</strong> por tiempos de envio (+45 dias), costos y aduana.</p>
+        </div>
+        <div class="model-card" style="border-color:var(--green);">
+          <div class="model-icon">&#128230;</div>
+          <h4>Local | Sin stock</h4>
+          <p>Plataformas con productos ya en el pais. El proveedor envia directo al comprador. <strong>Modelo principal actual.</strong> Usado con Droppers, Caufy, Dropdeal, Unistore.</p>
+        </div>
+        <div class="model-card">
+          <div class="model-icon">&#127981;</div>
+          <h4>Local | Con stock</h4>
+          <p>El vendedor testea sin stock y luego se stockea. Similar al e-commerce tradicional. Envios propios o via Zippin/Envio Pack.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-success">
+        <div class="callout-title">Dato clave</div>
+        Dropshipping paso de representar el <strong>20% de los NPs de Afiliados en 2024</strong> al <strong>58% en enero 2026</strong>, impulsado principalmente por la incorporacion de Unistore en noviembre 2025.
+      </div>
+    </section>
+
+    <!-- 2. PERFORMANCE -->
+    <section id="performance">
+      <h2 class="section-title">Performance 2024-2025</h2>
+      <p class="section-subtitle">Evolucion de la vertical Dropshipping dentro del canal de Afiliados Argentina.</p>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="label">Trials 2024</div>
+          <div class="value blue">4,802</div>
+          <div class="change">12% del total Afiliados</div>
+        </div>
+        <div class="kpi">
+          <div class="label">NPs 2024</div>
+          <div class="value accent">514</div>
+          <div class="change">20% del total Afiliados</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Churn 2024</div>
+          <div class="value orange">39%</div>
+          <div class="change">Por debajo del promedio general</div>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="label">NPs 2025 (classification)</div>
+          <div class="value accent">703</div>
+          <div class="change">13% del total | 11 afiliados activos</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Churn 2025</div>
+          <div class="value red">52%</div>
+          <div class="change up" style="color:var(--red);">&#9650; +13pp vs 2024</div>
+        </div>
+        <div class="kpi">
+          <div class="label">CVR NP a Seller</div>
+          <div class="value orange">8%</div>
+          <div class="change">Mas bajo que otras clasificaciones</div>
+        </div>
+        <div class="kpi">
+          <div class="label">NPs Ene-Feb 2026 (attribution)</div>
+          <div class="value green">458</div>
+          <div class="change up">Impulsado por Unistore + Fillol</div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-container">
+          <h3>Trials mensuales &mdash; Dropshipping (Attribution)</h3>
+          <div class="chart-wrap"><canvas id="trialsChart"></canvas></div>
+        </div>
+        <div class="chart-container">
+          <h3>NPs mensuales &mdash; Dropshipping (Attribution)</h3>
+          <div class="chart-wrap"><canvas id="npsChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SHARE & GROWTH -->
+    <section id="share">
+      <h2 class="section-title">Share & Crecimiento <span class="badge">Key Insight</span></h2>
+      <p class="section-subtitle">Comparacion de participacion relativa entre clasificaciones de Afiliados. Datos de visualizacion de NPs y Trials.</p>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="label">% NPs Dropshipping 2025</div>
+          <div class="value accent">19.7%</div>
+        </div>
+        <div class="kpi">
+          <div class="label">% NPs Dropshipping 2026</div>
+          <div class="value green">58.2%</div>
+          <div class="change up">&#9650; +38.5pp</div>
+        </div>
+        <div class="kpi">
+          <div class="label">% Trials Dropshipping 2025</div>
+          <div class="value accent">27.3%</div>
+        </div>
+        <div class="kpi">
+          <div class="label">% Trials Dropshipping 2026</div>
+          <div class="value green">63.1%</div>
+          <div class="change up">&#9650; +35.9pp</div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-container">
+          <h3>% de NPs por clasificacion (2025 vs 2026)</h3>
+          <div class="chart-wrap"><canvas id="npsShareChart"></canvas></div>
+        </div>
+        <div class="chart-container">
+          <h3>% de Trials por clasificacion (2025 vs 2026)</h3>
+          <div class="chart-wrap"><canvas id="trialsShareChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <h3>Churn absoluto por clasificacion</h3>
+        <table>
+          <thead><tr><th>Clasificacion</th><th>Churn 2025</th><th>Churn ene 2026</th><th>% Churn 2025 (Top Initiatives)</th></tr></thead>
+          <tbody>
+            <tr><td>Afiliado Profesional</td><td>1,216</td><td>130</td><td>61%</td></tr>
+            <tr><td>Influencers | Ecommerce</td><td>1,761</td><td>222</td><td>50%</td></tr>
+            <tr><td>Influencers | Comunidades</td><td>913</td><td>99</td><td>70%</td></tr>
+            <tr style="background:rgba(108,92,231,0.08);"><td><strong>Influencers | Dropshipping</strong></td><td><strong>680</strong></td><td><strong>136</strong></td><td><strong>52%</strong></td></tr>
+            <tr><td>Long Tail</td><td>484</td><td>85</td><td>40%</td></tr>
+            <tr><td>Influencers | Cursos</td><td>327</td><td>40</td><td>43%</td></tr>
+            <tr><td>Agencia Hibrida</td><td>187</td><td>30</td><td>50%</td></tr>
+            <tr><td>Merchants | Comunidades</td><td>90</td><td>8</td><td>42%</td></tr>
+            <tr><td>Influencers | OOB</td><td>61</td><td>3</td><td>&mdash;</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">Atencion: Concentracion del canal</div>
+        Dropshipping ya representa mas del 58% de los NPs del canal de Afiliados en 2026. Si bien el crecimiento es positivo, genera una <strong>alta dependencia de un solo modelo</strong>. Unistore por si solo representa ~44% del total de NPs del canal en ene-feb 2026.
+      </div>
+    </section>
+
+    <!-- 4. TOP AFFILIATES -->
+    <section id="affiliates">
+      <h2 class="section-title">Top Afiliados Dropshipping</h2>
+      <p class="section-subtitle">Ranking de afiliados de la clasificacion Dropshipping por NPs (attribution, ene 2025 - feb 2026).</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Afiliado</th>
+              <th>Tipo</th>
+              <th>Canal</th>
+              <th>Trials totales</th>
+              <th>NPs totales</th>
+              <th>CVR</th>
+              <th>Gestion Afiliados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>Unistore</strong></td>
+              <td><span class="tag tag-platform">Plataforma</span></td>
+              <td>Mentoria</td>
+              <td>8,652</td>
+              <td><strong>682</strong></td>
+              <td>7.9%</td>
+              <td><span class="tag tag-managed">Gestionado</span></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><strong>Dropdeal</strong></td>
+              <td><span class="tag tag-platform">Plataforma</span></td>
+              <td>Instagram</td>
+              <td>909</td>
+              <td><strong>188</strong></td>
+              <td>20.7%</td>
+              <td><span class="tag tag-managed">Gestionado</span></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>Tomas Fillol</strong></td>
+              <td><span class="tag tag-mentor">Mentor</span></td>
+              <td>Mentoria</td>
+              <td>454</td>
+              <td><strong>170</strong></td>
+              <td>37.4%</td>
+              <td><span class="tag tag-external">Sin gestion directa</span></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><strong>Nico Lorenzon</strong></td>
+              <td><span class="tag tag-mentor">Mentor</span></td>
+              <td>Instagram</td>
+              <td>1,918</td>
+              <td><strong>150</strong></td>
+              <td>7.8%</td>
+              <td><span class="tag tag-managed">Gestionado</span></td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><strong>Ecommblacks</strong></td>
+              <td><span class="tag tag-mentor">Mentor</span></td>
+              <td>Mentoria</td>
+              <td>90</td>
+              <td><strong>61</strong></td>
+              <td>67.8%</td>
+              <td><span class="tag tag-external">Sin gestion directa</span></td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><strong>Alejandro Piedrabuena</strong></td>
+              <td><span class="tag tag-mentor">Mentor</span></td>
+              <td>Mentoria</td>
+              <td>88</td>
+              <td><strong>59</strong></td>
+              <td>67.0%</td>
+              <td><span class="tag tag-managed">Gestionado</span></td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td><strong>Ecommastery</strong></td>
+              <td><span class="tag tag-mentor">Mentor</span></td>
+              <td>Youtube</td>
+              <td>195</td>
+              <td><strong>54</strong></td>
+              <td>27.7%</td>
+              <td><span class="tag tag-managed">Gestionado</span></td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td><strong>Academia300</strong></td>
+              <td><span class="tag tag-mentor">Mentor</span></td>
+              <td>Youtube</td>
+              <td>254</td>
+              <td><strong>43</strong></td>
+              <td>17.0%</td>
+              <td><span class="tag tag-external">Sin gestion directa</span></td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td><strong>Juantrim</strong></td>
+              <td><span class="tag tag-mentor">Mentor</span></td>
+              <td>Youtube</td>
+              <td>91</td>
+              <td><strong>29</strong></td>
+              <td>31.9%</td>
+              <td><span class="tag tag-external">Sin gestion directa</span></td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td><strong>Dropi Argentina</strong></td>
+              <td><span class="tag tag-platform">Plataforma</span></td>
+              <td>&mdash;</td>
+              <td>39</td>
+              <td><strong>21</strong></td>
+              <td>53.8%</td>
+              <td><span class="tag tag-managed">Gestionado</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-container">
+        <h3>NPs mensuales por afiliado Dropshipping (top 5)</h3>
+        <div class="chart-wrap"><canvas id="affiliateChart"></canvas></div>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">Concentracion en Unistore</div>
+        Unistore ingreso en noviembre 2025 y ya acumula 682 NPs (47% de todos los NPs de Dropshipping). Su volumen de trials es muy alto (8,652) pero con un CVR bajo (7.9%), lo que indica que muchos trials no convierten. Dropdeal tiene mejor CVR (20.7%) y Tomas Fillol lidera en eficiencia (37.4% CVR).
+      </div>
+    </section>
+
+    <!-- 5. PLATAFORMAS -->
+    <section id="platforms">
+      <h2 class="section-title">Plataformas Dropshipping</h2>
+      <p class="section-subtitle">Estado de las plataformas con las que se trabaja el modelo Dropshipping local en Argentina.</p>
+
+      <h3 style="font-size:14px; color:var(--green); margin-bottom:12px; text-transform:uppercase; letter-spacing:1px;">&#9679; Gestionadas por Afiliados</h3>
+      <div class="platform-grid">
+        <div class="platform-card managed">
+          <h4>Dropi (Dropify)</h4>
+          <div class="platform-type">Plataforma LATAM | Integracion app</div>
+          <p>Plataforma lider de Dropshipping a nivel LATAM. Conecta con proveedores locales verificados y centraliza la logistica con transportadoras. Cuenta con Dropi Academy para educacion.</p>
+          <p>Activa en Argentina, Chile, Colombia y Mexico.</p>
+          <div class="status-row">
+            <span class="status-pill status-yes">App homologada</span>
+            <span class="status-pill status-yes">Integracion TN</span>
+            <span class="status-pill status-yes">Tutorial disponible</span>
+          </div>
+        </div>
+        <div class="platform-card managed">
+          <h4>Dropdeal</h4>
+          <div class="platform-type">Plataforma Argentina | Dropshipping local</div>
+          <p>Permite importar productos en un clic. Tutoriales en Youtube, comunidad Discord y WhatsApp. Integracion automatica con Tiendanube.</p>
+          <p>NPs acumulados: <strong>188</strong> | Trials: <strong>909</strong></p>
+          <div class="status-row">
+            <span class="status-pill status-no">App no homologada</span>
+            <span class="status-pill status-yes">Integracion auto TN</span>
+            <span class="status-pill status-yes">Comunidad activa</span>
+          </div>
+        </div>
+        <div class="platform-card managed">
+          <h4>Unistore</h4>
+          <div class="platform-type">Plataforma Argentina | Mentoria + Referidos</div>
+          <p>Ingreso en noviembre 2025 con un volumen explosivo. Genera la mayor cantidad de trials y NPs en Dropshipping. Modelo de mentoria con referidos.</p>
+          <p>NPs acumulados: <strong>682</strong> | Trials: <strong>8,652</strong></p>
+          <div class="status-row">
+            <span class="status-pill status-partial">Evaluando integracion</span>
+            <span class="status-pill status-yes">Mayor volumen DS</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size:14px; color:var(--orange); margin-bottom:12px; margin-top:24px; text-transform:uppercase; letter-spacing:1px;">&#9679; Sin gestion directa de Afiliados</h3>
+      <div class="platform-grid">
+        <div class="platform-card external">
+          <h4>Droppers</h4>
+          <div class="platform-type">Plataforma Argentina | Stock propio CABA</div>
+          <p>Importadores con stock propio en CABA. Permite integrar productos con fotos, descripcion y precio sugerido. Envios con tarifa plana via Correo Argentino.</p>
+          <p>Trabajando en: mas proveedores, automatizacion de stock/precio, integracion de envio, mejora UX.</p>
+          <div class="status-row">
+            <span class="status-pill status-no">App no homologada</span>
+            <span class="status-pill status-partial">Integracion basica</span>
+            <span class="status-pill status-partial">Envio manual</span>
+          </div>
+        </div>
+        <div class="platform-card external">
+          <h4>Caufy</h4>
+          <div class="platform-type">Plataforma Argentina | Dropshipping local</div>
+          <p>Plataforma utilizada por merchants de dropshipping local. Opera fuera del alcance directo de Afiliados.</p>
+          <p>Trials attribution: ~10 acumulados (bajo volumen por fuera de gestion).</p>
+          <div class="status-row">
+            <span class="status-pill status-no">Sin gestion</span>
+            <span class="status-pill status-partial">Bajo volumen</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. INICIATIVAS 2026 -->
+    <section id="initiatives">
+      <h2 class="section-title">Iniciativas 2026 <span class="badge">Planning</span></h2>
+      <p class="section-subtitle">Proyecto "Ganar en Dropshipping local" &mdash; Iniciativas planificadas para H1 2026 con metas mensuales de NPs.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Iniciativa</th>
+              <th>Tipo</th>
+              <th>Ene</th>
+              <th>Feb</th>
+              <th>Mar</th>
+              <th>Abr</th>
+              <th>May</th>
+              <th>Jun</th>
+              <th>Total H1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Referidos Unistore</td>
+              <td><span class="tag tag-bau">BAU</span></td>
+              <td>30</td><td>10</td><td>15</td><td>15</td><td>15</td><td>15</td>
+              <td class="ini-total">100</td>
+            </tr>
+            <tr>
+              <td>Referidos Dropdeal</td>
+              <td><span class="tag tag-bau">BAU</span></td>
+              <td>10</td><td>10</td><td>15</td><td>15</td><td>15</td><td>15</td>
+              <td class="ini-total">80</td>
+            </tr>
+            <tr>
+              <td>Bootcamp Dropi</td>
+              <td><span class="tag tag-bet">BET</span></td>
+              <td>0</td><td>20</td><td>0</td><td>20</td><td>0</td><td>20</td>
+              <td class="ini-total">60</td>
+            </tr>
+            <tr>
+              <td>10 mentores activos</td>
+              <td><span class="tag tag-bau">BAU</span></td>
+              <td>10</td><td>20</td><td>40</td><td>40</td><td>40</td><td>40</td>
+              <td class="ini-total">190</td>
+            </tr>
+            <tr>
+              <td>Lanzamiento Nico Lorenzon</td>
+              <td><span class="tag tag-bet">BET</span></td>
+              <td>30</td><td>0</td><td>30</td><td>0</td><td>30</td><td>0</td>
+              <td class="ini-total">90</td>
+            </tr>
+            <tr style="background:var(--surface2); font-weight:700;">
+              <td>TOTAL Dropshipping</td>
+              <td></td>
+              <td>80</td><td>60</td><td>100</td><td>90</td><td>100</td><td>90</td>
+              <td class="ini-total" style="font-size:16px;">520</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-container">
+        <h3>Proyeccion NPs H1 2026 &mdash; Dropshipping por iniciativa</h3>
+        <div class="chart-wrap"><canvas id="initiativesChart"></canvas></div>
+      </div>
+
+      <div class="callout callout-success">
+        <div class="callout-title">Objetivo H1 2026</div>
+        El proyecto "Ganar en Dropshipping local" tiene un objetivo de <strong>520 NPs en H1 2026</strong>, distribuidos entre plataformas gestionadas (Unistore, Dropdeal, Dropi) y mentores. Los lanzamientos de Nico Lorenzon (BET) se ejecutan cada 2 meses y los Bootcamps de Dropi son bimestrales.
+      </div>
+    </section>
+
+    <!-- 7. ISSUES & FRAUDE -->
+    <section id="issues">
+      <h2 class="section-title">Issues & Fraude <span class="badge" style="background:var(--red);">Risk</span></h2>
+      <p class="section-subtitle">Problemas identificados con el modelo Dropshipping que impactan en la reputacion de Tiendanube y en los costos de Pagonube.</p>
+
+      <div class="callout callout-warn">
+        <div class="callout-title">Pain principal</div>
+        Muchas tiendas con el tag dropshipping se bloquean por reclamos frecuentes (envios, calidad del producto, falta de respuesta) o datos sospechosos del merchant en la validacion de Pagonube. Esto genera <strong>impacto negativo en la reputacion de Tiendanube</strong> y cargos asumidos por nosotros en Pagonube.
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px;">
+        <div class="issue-card">
+          <div class="issue-title">&#9888; Incumplimiento de entregas</div>
+          <p>Merchants no cumplen plazos de entrega pactados o directamente no envian los productos.</p>
+        </div>
+        <div class="issue-card">
+          <div class="issue-title">&#9888; Mala calidad de productos</div>
+          <p>Los productos recibidos no coinciden con las expectativas generadas por las descripciones y fotos.</p>
+        </div>
+        <div class="issue-card">
+          <div class="issue-title">&#9888; Descripciones enganosas</div>
+          <p>Fichas de productos sin informacion tecnica real. Ej: potencia de aspiradora inalambrica sin especificar.</p>
+        </div>
+        <div class="issue-card">
+          <div class="issue-title">&#9888; Validacion Pagonube</div>
+          <p>Informacion sospechosa de merchants en la validacion de Pagonube. Tiendas bloqueadas por fraude.</p>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="label">Churn 2025 (Dropshipping)</div>
+          <div class="value red">52%</div>
+          <div class="change down">Mas alto que 2024 (39%)</div>
+        </div>
+        <div class="kpi">
+          <div class="label">CVR NP a Seller</div>
+          <div class="value red">8%</div>
+          <div class="change">El mas bajo entre clasificaciones</div>
+        </div>
+        <div class="kpi">
+          <div class="label">CAC Nico Lorenzon</div>
+          <div class="value orange">$61,570</div>
+          <div class="change">Alto vs promedio del canal</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <h3>Watchouts criticos</h3>
+        <table>
+          <thead><tr><th>Riesgo</th><th>Detalle</th><th>Impacto</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Alto Churn</strong></td>
+              <td>+40% promedio entre perfiles de dropshipping. Muchas tiendas se crean y abandonan rapidamente.</td>
+              <td><span class="tag" style="background:rgba(255,107,107,0.15); color:var(--red);">Alto</span></td>
+            </tr>
+            <tr>
+              <td><strong>Fraude y bloqueos</strong></td>
+              <td>Tiendas bloqueadas por reclamos o datos sospechosos. Impacto en reputacion TN y cargos Pagonube.</td>
+              <td><span class="tag" style="background:rgba(255,107,107,0.15); color:var(--red);">Alto</span></td>
+            </tr>
+            <tr>
+              <td><strong>CAC elevado</strong></td>
+              <td>Clave monitorear que el CAC se mantenga saludable dado el alto churn y bajo CVR a Seller.</td>
+              <td><span class="tag" style="background:rgba(253,203,110,0.15); color:var(--orange);">Medio</span></td>
+            </tr>
+            <tr>
+              <td><strong>Concentracion Unistore</strong></td>
+              <td>Un solo partner representa ~47% de NPs DS. Riesgo de dependencia.</td>
+              <td><span class="tag" style="background:rgba(253,203,110,0.15); color:var(--orange);">Medio</span></td>
+            </tr>
+            <tr>
+              <td><strong>Apps no homologadas</strong></td>
+              <td>Dropdeal y Droppers aun no tienen app homologada en la tienda de apps TN.</td>
+              <td><span class="tag" style="background:rgba(253,203,110,0.15); color:var(--orange);">Medio</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:15px; margin-bottom:12px;">Next Steps recomendados</h3>
+      <ul class="steps-list">
+        <li><span class="step-num">1</span> Alinear con Droppers para mejorar descripciones de productos en base a reclamos de soporte (ficha tecnica del producto).</li>
+        <li><span class="step-num">2</span> Mejorar imagenes/videos de productos. Ajustar realidad vs expectativa.</li>
+        <li><span class="step-num">3</span> Capacitacion de partners a merchants: responder comentarios en tiempo y forma, cumplir tiempos de entrega, CUIT en footer para transparencia.</li>
+        <li><span class="step-num">4</span> Pensar onboarding especifico de Dropshipping para minimizar reclamos y bloqueos (sugerencia de Pilar de Leon).</li>
+        <li><span class="step-num">5</span> Entender el caso Brasil con Dropshipping (hablar con Alan Henrique).</li>
+        <li><span class="step-num">6</span> Entender numero exacto de tiendas bloqueadas del partner Nico Lorenzon por este issue.</li>
+        <li><span class="step-num">7</span> Seguir educando a traves de perfiles activos para que los proveedores recomendados sean de confianza.</li>
+      </ul>
+    </section>
+
+    <div class="timestamp">
+      Reporte generado el 13 de febrero de 2026 &mdash; Equipo de Afiliados Argentina &mdash; Datos consolidados de Planning 2026, Attribution y documentos internos.
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Chart.js defaults
+  Chart.defaults.color = '#8b8fa3';
+  Chart.defaults.borderColor = '#2e3346';
+  Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+  Chart.defaults.font.size = 11;
+
+  const months = ['Ene 25','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic','Ene 26','Feb 26'];
+
+  // 1. Trials Chart
+  new Chart(document.getElementById('trialsChart'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Trials Dropshipping',
+        data: [45.4, 46.5, 415.3, 1265.0, 63.0, 57.4, 194.6, 291.8, 218.9, 314.6, 2280.5, 3569.1, 2851.0, 1076.6],
+        backgroundColor: 'rgba(108,92,231,0.6)',
+        borderColor: '#6c5ce7',
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, grid: { color: '#2e3346' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  // 2. NPs Chart
+  new Chart(document.getElementById('npsChart'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'NPs Dropshipping',
+        data: [19.7, 15.0, 26.8, 63.6, 35.9, 30.2, 28.1, 82.9, 79.2, 74.2, 70.0, 473.7, 329.6, 128.7],
+        backgroundColor: 'rgba(0,184,148,0.6)',
+        borderColor: '#00b894',
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, grid: { color: '#2e3346' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  // 3. NPs Share Chart
+  const shareLabels = ['Afil. Profesional','Agencia Hibrida','Comunidades','Cursos','Dropshipping','Ecommerce','OOB','Long Tail','Merchants'];
+  new Chart(document.getElementById('npsShareChart'), {
+    type: 'bar',
+    data: {
+      labels: shareLabels,
+      datasets: [
+        { label: '2025', data: [14.03,1.35,19.75,6.21,19.68,27.71,0.93,9.14,1.20], backgroundColor:'rgba(162,155,254,0.5)', borderColor:'#a29bfe', borderWidth:1, borderRadius:3 },
+        { label: '2026', data: [4.38,0.66,1.86,3.18,58.16,19.93,0.11,10.62,1.10], backgroundColor:'rgba(0,184,148,0.5)', borderColor:'#00b894', borderWidth:1, borderRadius:3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v+'%' }, grid: { color:'#2e3346' } }, x: { grid: { display:false } } }
+    }
+  });
+
+  // 4. Trials Share Chart
+  new Chart(document.getElementById('trialsShareChart'), {
+    type: 'bar',
+    data: {
+      labels: shareLabels,
+      datasets: [
+        { label: '2025', data: [22.08,0.24,5.45,5.54,27.25,30.14,2.59,5.51,1.21], backgroundColor:'rgba(162,155,254,0.5)', borderColor:'#a29bfe', borderWidth:1, borderRadius:3 },
+        { label: '2026', data: [8.61,0.14,0.39,2.94,63.14,14.82,0.81,8.01,1.13], backgroundColor:'rgba(0,184,148,0.5)', borderColor:'#00b894', borderWidth:1, borderRadius:3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v+'%' }, grid: { color:'#2e3346' } }, x: { grid: { display:false } } }
+    }
+  });
+
+  // 5. Affiliate NPs Chart (top 5)
+  new Chart(document.getElementById('affiliateChart'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label:'Unistore', data:[0,0,0,0,0,0,0,0,0,0,6.8,397.9,201.2,76.2], borderColor:'#00b894', backgroundColor:'rgba(0,184,148,0.1)', fill:true, tension:0.3, pointRadius:3 },
+        { label:'Dropdeal', data:[0,0,0,0,0,0,2.8,65.9,50.5,30.7,7.6,5.7,15.1,9.9], borderColor:'#74b9ff', backgroundColor:'rgba(116,185,255,0.1)', fill:true, tension:0.3, pointRadius:3 },
+        { label:'Tomas Fillol', data:[0,0,0,0,0,0,0,0,0,0,10.7,41.5,83.3,34.3], borderColor:'#fd79a8', backgroundColor:'rgba(253,121,168,0.1)', fill:true, tension:0.3, pointRadius:3 },
+        { label:'Nico Lorenzon', data:[14.0,4.5,7.2,43.3,15.3,14.6,5.7,6.8,6.0,8.6,3.5,6.2,9.7,5.0], borderColor:'#fdcb6e', backgroundColor:'rgba(253,203,110,0.1)', fill:true, tension:0.3, pointRadius:3 },
+        { label:'Ecommblacks', data:[0,0,0,0,0,0,0,1.0,10.4,18.3,14.0,10.0,7.6,0], borderColor:'#a29bfe', backgroundColor:'rgba(162,155,254,0.1)', fill:true, tension:0.3, pointRadius:3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: { y: { beginAtZero: true, grid: { color:'#2e3346' } }, x: { grid: { display:false } } },
+      interaction: { mode: 'index', intersect: false }
+    }
+  });
+
+  // 6. Initiatives Stacked Bar
+  new Chart(document.getElementById('initiativesChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Enero','Febrero','Marzo','Abril','Mayo','Junio'],
+      datasets: [
+        { label:'Unistore', data:[30,10,15,15,15,15], backgroundColor:'rgba(0,184,148,0.7)', borderRadius:3 },
+        { label:'Dropdeal', data:[10,10,15,15,15,15], backgroundColor:'rgba(116,185,255,0.7)', borderRadius:3 },
+        { label:'Bootcamp Dropi', data:[0,20,0,20,0,20], backgroundColor:'rgba(253,121,168,0.7)', borderRadius:3 },
+        { label:'10 mentores', data:[10,20,40,40,40,40], backgroundColor:'rgba(162,155,254,0.7)', borderRadius:3 },
+        { label:'Nico Lorenzon', data:[30,0,30,0,30,0], backgroundColor:'rgba(253,203,110,0.7)', borderRadius:3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        y: { stacked: true, beginAtZero: true, grid: { color:'#2e3346' } },
+        x: { stacked: true, grid: { display:false } }
+      }
+    }
+  });
+
+  // Sidebar active state
+  const navLinks = document.querySelectorAll('.sidebar nav a');
+  const sections = document.querySelectorAll('section');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+    navLinks.forEach(a => {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
